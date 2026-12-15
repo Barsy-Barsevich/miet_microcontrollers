@@ -1,0 +1,5 @@
+pinmap:
+    led_port: GPIOA
+    led_pin: 1
+    button_port: GPIOA
+    button_pin: 2
