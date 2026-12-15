@@ -1,94 +1,24 @@
 #include "main.h"
 
-void MX_GPIO_Init(void)
+uint32_t periods[] = {PERIODE_0_MS, PERIODE_1_MS, PERIODE_2_MS};
+uint32_t periode_state = 0;
+
+static void GPIO_Init(void)
 {
 	GPIO_InitTypeDef GPIO_InitStruct = {0};
-	__HAL_RCC_GPIOE_CLK_ENABLE();
-	__HAL_RCC_GPIOC_CLK_ENABLE();
-	__HAL_RCC_GPIOH_CLK_ENABLE();
+	LED_GPIO_CLK_EN();
+	BUTTON_GPIO_CLK_EN();
 	
-	HAL_GPIO_WritePin(GPIOE, GPIO_PIN_3, GPIO_PIN_RESET);
-	GPIO_InitStruct.Pin = GPIO_PIN_3;
+	HAL_GPIO_WritePin(LED_PORT, LED_PIN, BUTTON_STATE_PRESSED);
+	GPIO_InitStruct.Pin = LED_PIN;
 	GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
 	GPIO_InitStruct.Pull = GPIO_NOPULL;
 	GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
-	HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
-}
-
-RNG_HandleTypeDef hrng;
-
-void MX_RNG_Init(void)
-{
-	hrng.Instance = RNG;
-	hrng.Init.ClockErrorDetection = RNG_CED_ENABLE;
-	if (HAL_RNG_Init(&hrng) != HAL_OK)
-	{
-		Error_Handler();
-	}
-}
-
-void HAL_RNG_MspInit(RNG_HandleTypeDef *rngHandle)
-{
-	RCC_PeriphCLKInitTypeDef PeriphClkInitStruct = {0};
-	if(rngHandle->Instance == RNG)
-	{
-		PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_RNG;
-		PeriphClkInitStruct.RngClockSelection = RCC_RNGCLKSOURCE_HSI48;
-		if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK)
-		{
-			Error_Handler();
-		}
-		__HAL_RCC_RNG_CLK_ENABLE();
-	}
-}
-
-void HAL_RNG_MspDeInit(RNG_HandleTypeDef *rngHandle)
-{
-	if(rngHandle->Instance==RNG)
-	{
-		__HAL_RCC_RNG_CLK_DISABLE();
-	}
-}
-
-RTC_HandleTypeDef hrtc;
-
-void MX_RTC_Init(void)
-{
-	hrtc.Instance = RTC;
-	hrtc.Init.HourFormat = RTC_HOURFORMAT_24;
-	hrtc.Init.AsynchPrediv = 127;
-	hrtc.Init.SynchPrediv = 255;
-	hrtc.Init.OutPut = RTC_OUTPUT_DISABLE;
-	hrtc.Init.OutPutPolarity = RTC_OUTPUT_POLARITY_HIGH;
-	hrtc.Init.OutPutType = RTC_OUTPUT_TYPE_OPENDRAIN;
-	hrtc.Init.OutPutRemap = RTC_OUTPUT_REMAP_NONE;
-	if (HAL_RTC_Init(&hrtc) != HAL_OK)
-	{
-		Error_Handler();
-	}
-}
-
-void HAL_RTC_MspInit(RTC_HandleTypeDef* rtcHandle)
-{
-	RCC_PeriphCLKInitTypeDef PeriphClkInitStruct = {0};
-	if(rtcHandle->Instance==RTC)
-	{
-		PeriphClkInitStruct.PeriphClockSelection = RCC_PERIPHCLK_RTC;
-		PeriphClkInitStruct.RTCClockSelection = RCC_RTCCLKSOURCE_LSE;
-		if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInitStruct) != HAL_OK)
-		{
-			Error_Handler();
-		}
-		__HAL_RCC_RTC_ENABLE();
-	}
-}
-
-void HAL_RTC_MspDeInit(RTC_HandleTypeDef* rtcHandle)
-{
-	if(rtcHandle->Instance==RTC)
-	{
-		__HAL_RCC_RTC_DISABLE();
-	}
+	HAL_GPIO_Init(LED_PORT, &GPIO_InitStruct);
+    GPIO_InitStruct.Pin = BUTTON_PIN;
+	GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
+	GPIO_InitStruct.Pull = GPIO_PULLDOWN;
+	HAL_GPIO_Init(BUTTON_PORT, &GPIO_InitStruct);
 }
 
 int main(void)
@@ -96,15 +26,43 @@ int main(void)
     MPU_Config();
 	HAL_Init();
 	SystemClock_Config();
-	MX_GPIO_Init();
-	MX_RNG_Init();
-	MX_RTC_Init();
+	GPIO_Init();
 
-	uint32_t rng;
+    uint32_t previous_time = HAL_GetTick();
+    GPIO_PinState button_previous_state = BUTTON_STATE_RELEASED;
+    uint32_t button_pressure_time = 0;
+    bool button_has_been_pressed = false;
 	while (1)
 	{
-		HAL_RNG_GenerateRandomNumber(&hrng,&rng);
-		HAL_GPIO_TogglePin(GPIOE, GPIO_PIN_3);
-		HAL_Delay(rng%600);
+        GPIO_PinState state = HAL_GPIO_ReadPin(BUTTON_PORT, BUTTON_PIN);
+        if (state == BUTTON_STATE_PRESSED)
+        {
+            if (button_previous_state == BUTTON_STATE_RELEASED)
+            {
+                button_pressure_time = HAL_GetTick();
+                button_has_been_pressed = true;
+            }
+            else if (button_has_been_pressed)
+            {
+                if (HAL_GetTick() - button_pressure_time > BUTTON_BOUNCE_PROTECT_TIME_MS)
+                {
+                    periode_state += 1;
+                    if (periode_state >= 3)
+                    {
+                        periode_state = 0;
+                    }
+                    button_has_been_pressed = false;
+                    // HAL_GPIO_WritePin(LED_PORT, LED_PIN, );
+                }
+            }
+        }
+        button_previous_state = state;
+
+        uint32_t time = HAL_GetTick();
+        if (time - previous_time >= periods[periode_state])
+        {
+		    HAL_GPIO_TogglePin(LED_PORT, LED_PIN);
+            previous_time = time;
+        }
 	}
 }
