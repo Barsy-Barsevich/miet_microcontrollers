@@ -84,13 +84,12 @@ add_link_options(
 
 add_subdirectory(STM32CubeH7)
 add_subdirectory(common/system_init)
-add_subdirectory(common/interrupt_handler)
 add_subdirectory(labs/lab2)
 
 # add_executable(main.elf STM32CubeH7/Drivers/CMSIS/Device/ST/STM32H7xx/Source/Templates/gcc/startup_stm32h7b0xx.s)
 add_executable(main.elf hw_dependent/startup/stm32h7b0_startup.S)
 
-target_link_libraries(main.elf ${TOP} common_interrupt_handler)
+target_link_libraries(main.elf ${TOP})
 target_link_libraries(main.elf c_nano m)
 
 add_custom_command(

@@ -3,7 +3,7 @@
 project(test_blink)
 
 set(SOURCES
-    #src/interrupt_handler.c
+    src/interrupt_handler.c
     src/main.c
 )
 
@@ -17,5 +17,4 @@ target_link_libraries(${PROJECT_NAME}
         STM32H7xx
         STM32H7xx_HAL_Driver
         common_system_init
-        common_interrupt_handler
 )
