@@ -1,0 +1,7 @@
+pinmap:
+    led_port: GPIOE
+    led_pin: GPIO_PIN_3
+
+settings:
+    button_state_pressed: GPIO_PIN_SET
+    apb1_freq_mhz: 280
