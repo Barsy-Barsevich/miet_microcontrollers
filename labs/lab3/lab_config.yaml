@@ -1,0 +1,19 @@
+pinmap:
+    led_1_port: GPIOE
+    led_1_pin: GPIO_PIN_3
+    led_2_port: GPIOE
+    led_2_pin: GPIO_PIN_4
+    led_3_port: GPIOE
+    led_3_pin: GPIO_PIN_5
+    button_1_port: GPIOC
+    button_1_pin: GPIO_PIN_13
+    button_2_port: GPIOC
+    button_2_pin: GPIO_PIN_11
+    button_3_port: GPIOC
+    button_3_pin: GPIO_PIN_12
+
+settings:
+    button_1_state_pressed: GPIO_PIN_SET
+    button_2_state_pressed: GPIO_PIN_SET
+    button_3_state_pressed: GPIO_PIN_SET
+    button_bounce_protect_time_ms: 50
