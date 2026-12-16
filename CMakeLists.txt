@@ -76,6 +76,9 @@ add_link_options(
     #"-Wl,-Map=${PROJECT_NAME}.map"
     #-fuse-ld=lld
     -Wl,--print-memory-usage
+    -Wl,-u,vfprintf;
+    -Wl,-u,_printf_float;
+    -Wl,-u,_scanf_float;
 )
 
 # add_executable(main.elf ${STARTUP_PATH})
@@ -84,6 +87,7 @@ add_link_options(
 
 add_subdirectory(STM32CubeH7)
 add_subdirectory(common/system_init)
+add_subdirectory(common/stdio_uart)
 add_subdirectory(labs/${TOP})
 
 # add_executable(main.elf STM32CubeH7/Drivers/CMSIS/Device/ST/STM32H7xx/Source/Templates/gcc/startup_stm32h7b0xx.s)
