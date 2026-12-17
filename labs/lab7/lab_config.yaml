@@ -1,0 +1,9 @@
+pinmap:
+    led_port: GPIOA
+    led_pin: GPIO_PIN_0
+
+settings:
+    bright_change_periode_s: 1.5
+    timer_periode_us: 1000
+    ocr_bottom_border_value_us: 10
+    ocr_top_border_value_us: 10
