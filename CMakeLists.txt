@@ -76,9 +76,6 @@ add_link_options(
     #"-Wl,-Map=${PROJECT_NAME}.map"
     #-fuse-ld=lld
     -Wl,--print-memory-usage
-    -Wl,-u,vfprintf;
-    -Wl,-u,_printf_float;
-    -Wl,-u,_scanf_float;
 )
 
 # add_executable(main.elf ${STARTUP_PATH})
