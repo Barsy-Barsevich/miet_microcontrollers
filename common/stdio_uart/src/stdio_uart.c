@@ -29,6 +29,9 @@ void stdio_uart_init(void)
     uart7_host.Init.Mode = UART_MODE_TX_RX;
     uart7_host.Init.HwFlowCtl = UART_HWCONTROL_NONE;
     uart7_host.Init.OverSampling = UART_OVERSAMPLING_16;
+    uart7_host.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+    uart7_host.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+    uart7_host.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
 
     if (HAL_UART_Init(&uart7_host) != HAL_OK)
     {

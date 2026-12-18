@@ -1,0 +1,6 @@
+pinmap:
+    button_port: GPIOA
+    button_pin: GPIO_PIN_0
+
+settings:
+    button_state_pressed: GPIO_PIN_SET
