@@ -1,0 +1,10 @@
+pinmap:
+    led_port: GPIOE
+    led_pin: GPIO_PIN_3
+    button_port: GPIOC
+    button_pin: GPIO_PIN_13
+
+settings:
+    # BMP slave address depends on SDO pin state
+    # bmp_slave_address: 0xEC
+    bmp_slave_address: 0xEE

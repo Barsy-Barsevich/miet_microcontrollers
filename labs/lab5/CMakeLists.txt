@@ -46,3 +46,10 @@ target_link_libraries(${PROJECT_NAME}
         common_system_init
         common_stdio_uart
 )
+
+# Extra linker flags to enable libc_nano printf float output
+target_link_options(${PROJECT_NAME} PUBLIC
+    -Wl,-u,vfprintf;
+    -Wl,-u,_printf_float;
+    -Wl,-u,_scanf_float;
+)

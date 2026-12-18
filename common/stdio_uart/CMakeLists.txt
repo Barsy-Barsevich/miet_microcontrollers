@@ -9,12 +9,6 @@ set(SOURCES
 
 add_library(${PROJECT_NAME} STATIC ${SOURCES})
 
-add_link_options(
-    -Wl,-u,vfprintf;
-    -Wl,-u,_printf_float;
-    -Wl,-u,_scanf_float;
-)
-
 target_include_directories(${PROJECT_NAME} PUBLIC inc)
 
 target_link_libraries(${PROJECT_NAME}

@@ -85,6 +85,7 @@ add_link_options(
 add_subdirectory(STM32CubeH7)
 add_subdirectory(common/system_init)
 add_subdirectory(common/stdio_uart)
+add_subdirectory(common/BMP3XX_Barsotion)
 add_subdirectory(labs/${TOP})
 
 # add_executable(main.elf STM32CubeH7/Drivers/CMSIS/Device/ST/STM32H7xx/Source/Templates/gcc/startup_stm32h7b0xx.s)
